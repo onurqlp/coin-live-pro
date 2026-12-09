@@ -60,6 +60,30 @@ def request(inst,frame):
             if retry==0:time.sleep(.55)
     raise RuntimeError(str(last)[:100])
 
+def history_5m_page(inst, expected_ms, now_ms):
+    """One bounded public OKX page near an already-open ticket's missing bar."""
+    end=min(expected_ms+100*PERIOD['5m'],now_ms)
+    q=urllib.parse.urlencode({'instId':inst,'bar':'5m','limit':'100','after':str(end)})
+    req=urllib.request.Request('https://www.okx.com/api/v5/market/history-candles?'+q,
+                               headers={'Accept':'application/json','User-Agent':UA})
+    with urllib.request.urlopen(req,timeout=4) as response:
+        body=json.load(response)
+    if body.get('code')!='0':raise ValueError('OKX_HISTORY_'+str(body.get('code')))
+    unique={}
+    for c in body.get('data',[]):
+        try:
+            if len(c)<9 or str(c[8])!='1':continue
+            ts=int(c[0]); values=[float(c[i]) for i in range(1,6)]
+            if not expected_ms<=ts<end or ts%PERIOD['5m'] or ts+PERIOD['5m']>now_ms-1500:continue
+            o,h,l,close,v=values
+            if not all(math.isfinite(x) and x>0 for x in (o,h,l,close)) or not math.isfinite(v) or v<0:continue
+            if not l<=min(o,close)<=max(o,close)<=h:continue
+            row=dict(t=ts,o=o,h=h,l=l,c=close,v=v)
+            if ts in unique and unique[ts]!=row:raise RuntimeError('CONFLICTING_HISTORY_BAR')
+            unique[ts]=row
+        except (ValueError,TypeError,IndexError):continue
+    return [unique[t] for t in sorted(unique)]
+
 def derivatives(inst):
     """Optional public OKX funding/current OI observations, never imply OI change."""
     out={'funding_rate':None,'open_interest_usd':None,'book_bid_ask_top5_ratio':None}

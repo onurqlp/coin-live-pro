@@ -31,6 +31,8 @@ def produce(now_ms=None):
         raise RuntimeError('Mixed market round. Refuse V4 publication.')
     if any(data[key].get('scan_id')!=v.get('scan_id') for key in ('v4-history-index','v4-paper','v4-shadow','v4-forward','v4-watch-archive','v4-early','v4-spark-paper','v4-spark-review','v4-lab')):
         raise RuntimeError('V4 producer scan ids differ: NO PUBLISH')
+    if data['health'].get('publication_scan_id')!=v.get('scan_id'):
+        raise RuntimeError('Health publication scan id mismatch')
     if data['v4-oi'].get('source_mtf_at')!=m.get('fetched_at'):
         raise RuntimeError('OI timestamp is from another scan')
     for k in ('market','mtf','swing-radar','v4-oi','v4-radar','v4-history-index','v4-paper','v4-shadow','v4-forward','v4-watch-archive','v4-early','v4-spark-paper','v4-spark-review','v4-context','v4-lab','health'):

@@ -43,7 +43,8 @@
    if(db?.strategyMode===true){
      const groups={WATCH:[],MOTION:[],SPARK:[]},m=db.manifest,b=db.strategyBank;
      const valid=Boolean(/^[a-f0-9]{40}$/.test(sha||'')&&m?.publication_valid===true&&m?.no_real_orders===true&&
-       db.spark?.scan_id===m.scan_id&&b?.policy==='TURAN200_ONLY'&&b?.registry_count===200&&
+       (db.health?.publication_scan_id??db.health?.last_scan_id)===m.scan_id&&
+       db.radar?.scan_id===m.scan_id&&db.spark?.scan_id===m.scan_id&&b?.policy==='TURAN200_ONLY'&&b?.registry_count===200&&
        b?.no_real_orders===true&&b?.source_mtf_at===db.spark?.source_mtf_at&&
        within(m.finished_at_utc,now)&&within(b.updated_at,now));
      if(!valid)return {valid:false,groups,reason:'STRATEGY_200_SOURCE_MISMATCH'};

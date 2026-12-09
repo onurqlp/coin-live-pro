@@ -70,6 +70,8 @@ def paper_cash_evidence(pnl, scan_id):
         "unrealized_usdt": pnl["unrealized_usdt"],
         "total_pnl_usdt": pnl["total_pnl_usdt"],
         "fees_estimated_usdt": fees,
+        "stale_open_count": pnl.get("stale_open_count"),
+        "open_marks_complete": pnl.get("open_marks_complete"),
         "open_count": pnl["open_count"],
         "closed_count": pnl["closed_count"],
         "funding": pnl.get("funding", "UNKNOWN"),

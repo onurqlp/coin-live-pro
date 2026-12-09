@@ -227,12 +227,26 @@ def run(prior,books,scan,now):
 def forecast_quality(forecasts):
     """Same paired outcomes for model and zero-return reference; no cash claim."""
     def measure(rows):
-        paired=[f for f in rows if num((f.get('prediction') or {}).get('expected_paper_return_pct')) and
-            num((f.get('outcome') or {}).get('baseline_return_pct'))]
+        exclusions=Counter();paired=[];strict=[];seen=set()
+        for f in rows:
+            p=f.get('prediction') or {};o=f.get('outcome') or {}
+            if not o:exclusions['PENDING_OUTCOME']+=1;continue
+            if not num(o.get('baseline_return_pct')):exclusions['NO_VALID_CLOSED_LABEL']+=1;continue
+            if not num(p.get('expected_paper_return_pct')):exclusions['NO_VALID_FORECAST']+=1;continue
+            paired.append(f)
+            from turan_evaluation import ms
+            born,closed,settled=(ms(f.get('predicted_at_utc')),ms(o.get('trade_closed_at_utc')),ms(o.get('settled_at_utc')))
+            key=f.get('key')
+            if key and key not in seen and f.get('no_backfilled_prediction') is True and born is not None and closed is not None and settled is not None and born<closed<=settled:
+                strict.append(f);seen.add(key)
         model=stats.mean(abs(f['prediction']['expected_paper_return_pct']-f['outcome']['baseline_return_pct']) for f in paired) if paired else None
         zero=stats.mean(abs(f['outcome']['baseline_return_pct']) for f in paired) if paired else None
         skill=(1-model/zero)*100 if zero else None
+        sm=stats.mean(abs(f['prediction']['expected_paper_return_pct']-f['outcome']['baseline_return_pct']) for f in strict) if strict else None
+        sz=stats.mean(abs(f['outcome']['baseline_return_pct']) for f in strict) if strict else None
         return {'forecast_count':len(rows),'paired_count':len(paired),'excluded_count':len(rows)-len(paired),
+            'exclusion_reasons':dict(exclusions),'paired_coverage_pct':round(100*len(paired)/len(rows),4) if rows else None,
+            'strict_prospective':{'paired_count':len(strict),'excluded_or_unverified_count':len(rows)-len(strict),'model_mae_pct':sm,'zero_baseline_mae_pct':sz,'mae_skill_pct':(1-sm/sz)*100 if sz else None,'auto_promote':False},
             'model_mae_pct':model,'zero_baseline_mae_pct':zero,'mae_skill_pct':skill,
             'beats_zero_baseline':bool(model is not None and zero is not None and model<zero),
             'not_statistical_significance':True}

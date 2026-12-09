@@ -92,3 +92,15 @@ test('home glance uses one verified snapshot and distinguishes fresh from stale'
  assert.equal(portfolio.homeGlance(doc,manifest,paper,null,now).last,null);
  assert.equal(portfolio.homeGlance({...doc,daily:{today:{date_utc:'2026-10-18',closed:9,realized_net_usdt:100}}},manifest,paper,sha,now).todayNet,null);
 });
+
+test('TURAN fresh source requires aligned health publication id and radar',()=>{
+ const d=data();d.strategyMode=true;
+ d.strategyBank={policy:'TURAN200_ONLY',registry_count:200,no_real_orders:true,source_mtf_at:when,updated_at:when,signals:[]};
+ d.spark.source_mtf_at=when;
+ d.health={last_scan_id:'separate-health-id',publication_scan_id:'ident'};
+ assert.equal(watch.buildGroups(d,'a'.repeat(40),now).valid,true);
+ d.health.publication_scan_id='wrong';
+ assert.equal(watch.buildGroups(d,'a'.repeat(40),now).valid,false);
+ d.health.publication_scan_id='ident';d.radar.scan_id='wrong';
+ assert.equal(watch.buildGroups(d,'a'.repeat(40),now).valid,false);
+});

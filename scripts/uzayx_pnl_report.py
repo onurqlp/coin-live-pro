@@ -102,7 +102,7 @@ def build(ledger, paper, manifest, bank):
                       ('by_symbol', 'by_side', 'by_exit_kind', 'by_strategy')}
     seen = set()
     realized = floating = fees = 0.
-    closed_count = open_count = 0
+    closed_count = open_count = stale_open_count = 0
     for ticket in tickets:
         key = ticket.get('event_id')
         if not key or key in seen or ticket.get('is_real_trade') is not False:
@@ -115,9 +115,10 @@ def build(ledger, paper, manifest, bank):
         if not all(number(v) for v in (r, u, fee)) or fee < 0:
             raise ValueError('PNL_INVALID_LEDGER_VALUE')
         if status != 'OPEN' and abs(u) > .00001:
-            raise ValueError('PNL_NONOPEN_FLOATING')
+            raise ValueError(f'PNL_NONOPEN_FLOATING event_id={key} status={status} unrealized={u}')
         if status == 'OPEN':
             open_count += 1
+            stale_open_count += int(ticket.get('valuation_status') == 'STALE_MARK_NO_BACKFILL')
         if status == 'CLOSED':
             closed_count += 1
         realized += r
@@ -185,6 +186,9 @@ def build(ledger, paper, manifest, bank):
         if parse(born) and (group['last_ticket_utc'] is None or born > group['last_ticket_utc']):
             group['last_ticket_utc'] = born
     summary = paper['summary']
+    if ('stale_open_count' in summary and summary['stale_open_count'] != stale_open_count or
+            'open_marks_complete' in summary and summary['open_marks_complete'] is not (stale_open_count == 0)):
+        raise ValueError('PNL_OPEN_MARK_QUALITY_MISMATCH')
     if (open_count != counts.get('OPEN') or closed_count != counts.get('CLOSED') or
         abs(realized-summary.get('realized_net_usdt', float('inf'))) > .03 or
         abs(floating-summary.get('unrealized_net_usdt', float('inf'))) > .03 or
@@ -236,6 +240,7 @@ def build(ledger, paper, manifest, bank):
       'realized_usdt': rounded(realized), 'unrealized_usdt': rounded(floating),
       'total_pnl_usdt': rounded(realized+floating), 'fees_estimated_usdt': rounded(fees),
       'open_count': open_count, 'closed_count': closed_count,
+      'stale_open_count': stale_open_count, 'open_marks_complete': stale_open_count == 0,
       'ledger_count': len(tickets), 'daily_realized_usdt': recent,
       'rolling_48h': rolling_48h,
       'attribution': attribution_summary(tickets),

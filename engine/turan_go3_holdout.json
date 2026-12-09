@@ -1,0 +1,217 @@
+{
+  "schema": "turan.go3.fixed.holdout.v1",
+  "rules": {
+    "T001": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "5283b177dd2442bae08c0fa3b028cc1ad568bbf4dda0864a176ba1a42c31ac53"
+    },
+    "T002": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "955a99fcde996eaaabbe743b14bf5f5e71fa269402c0d4d152293c1c7a9c0ff4"
+    },
+    "T003": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "3f80682d93dffcf619d2b65d57a5a65e33a727dde526e442552856a6f4738d7d"
+    },
+    "T004": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "910ec8035a56f94b532ff173a0a2844ba1cc996f72168877a53fb3117339279e"
+    },
+    "T005": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "4b877cef8fa24818d82bd3bd6de4d7c22aa8c203d80cbc9d22626f1a28eefdf8"
+    },
+    "T006": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "3a711f5533b9f022cc5c69f570991e051aa3e24b7501c3b9afa02c1ac57eabf8"
+    },
+    "T007": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "d187988a1eed432382815a8aa09d8fbc805498c3abb02cb609a6f7167527eb20"
+    },
+    "T008": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "b2e9945cf92eed8fb51ee072ed190031a93de0edc2021fb7dbb55ad99bbfdf32"
+    },
+    "T009": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "dea473b1cac37b0d052a49a78ad7043da52b2f6d71d73aac71534232611aa1f0"
+    },
+    "T010": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "d4aab9bffb74d4984939567fca4045e6a57afc85310ed62ea8bfcd7c91a2bf58"
+    },
+    "T011": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "18a0cffa6bb0f1c91523e8ccc640413741c23f2b2ba528f710d41715ad398ccf"
+    },
+    "T017": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "021166b6af857de05f4d67971525a7335d372ae85b542f7b85211746e1adbf86"
+    },
+    "T031": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "3bfb34736f9d7387af3ddb31c663d5b094e8244f9e9d7789857a8e32fa467490"
+    },
+    "T032": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "49a8af0f7f47868a6514be7091b5af196a592c05bbfbcd63dd4e6c219dd66c12"
+    },
+    "T033": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "858bcfb40a1553144bdd6fee5dbfedac33bdac64e0f974c724d13f069d336ce4"
+    },
+    "T034": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "df621c1ad91d47bf17f8730f6d8288c0526f9b5e7889bfdf1466a16b3066a05b"
+    },
+    "T036": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "5563050c01d50eafcc2c7f0895c937fb50fdc82ce80db53353e9bbcbd8a70337"
+    },
+    "T037": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "6c03e7df604ea8a899e7468fb03766bea340d5a42668a8f7345f84ba2b70e158"
+    },
+    "T038": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "f10f16e3295eba16e82a18e0c8d30c5fb25e4413e90817e673b23e168fd07faa"
+    },
+    "T039": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "3cc78b448dfef0f0fb92a83a7acd86c57a1e09fe0ab5370ec5487c70525f7cba"
+    },
+    "T041": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "c2aea3335c5028d0d8eb814bda418e9a6461cbb61961a45c01a49e5cc7262b4f"
+    },
+    "T042": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "9712340938ef02046387c8b99e457c3763e1c8e8c188c53a8843e7071ded74d2"
+    },
+    "T043": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "a03cceee125ecbdafd30b4f761d369dc052feac1acc19169995067792475b507"
+    },
+    "T044": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "e34ce20396ff04e7f68a3bb5d6946ea4b00adad67be428d4824e603315c9b295"
+    },
+    "T045": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "9f7c5dcd39397e1c435f222c2dc934d43f581a94e05a2f0d8aaf53ec6b8f6216"
+    },
+    "T047": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "df9eb0b93c2a317e5aaa781f897b756751c7271e30af8128cd04722b74a350ec"
+    },
+    "T048": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "26029693c85cfb2e969c72a21189947b1b03d1766d221dab70c03b41bafd494a"
+    },
+    "T049": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "b0c4901422455a699e876fb34fd7ea13bb0c94e1550d5b919a23cae350819158"
+    },
+    "T050": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "cb30315616aa84b0c74e2f5a5af8f24b5d49a0161c53bff306bd0e25d495c47b"
+    },
+    "T051": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "98fe732d9a2f3dd3073dd9dd601d192e35473bdb980ab041aadd481009d4a726"
+    },
+    "T052": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "13441dc78612c59a2b2deddde7254a77e9cc480ae1ba18b0b0b22bcbf44cda96"
+    },
+    "T053": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "6a8aa34bccebc8bc71732a500c57354e043a09fe47b9fdaae2f217c62dbad4fa"
+    },
+    "T054": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "882635d054a6b0aa82443684c2d45a1e6fac49050e3b83f71f816c99742c2baa"
+    },
+    "T055": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "7c37a65bea193b1fa8d9096da8a51a1fcbe5997bdb2a00c2412a2da72cf7eaad"
+    },
+    "T056": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "e72a296dce1025e991ea6f6e3a525c9fcc999cb80efe274017a6abcce2bdfead"
+    },
+    "T057": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "c14baaf213e4b432c0a0df8ff4888aae04a95cce367f5d9628caf311a9e23289"
+    },
+    "T058": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "6bec364f0f58ca35a885fd28cac3426e854c72c1c033a06eee7b3e140c696d07"
+    },
+    "T059": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "7c2c26fcd2bbb39e59fc60f4ef05fc9eef50ccb9560bea1e9153f8988686d3cd"
+    },
+    "T060": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "def2c1206576190196d9b3cba0fe70c09ab1b2f1058a802f8b41e17ff8958309"
+    },
+    "T092": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "4425d68866789990e25677dbe75ced7b596c45a529fe649cfd1ffdc7ccdc5990"
+    },
+    "T093": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "eb4d07693f22298536c0ab01dc20fc044beae54500d77b1ae243286805ef4dd9"
+    },
+    "T094": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "f9d3e98822f190025529b3d78237233dd8f6f35ebc40dd48b487776633e02f54"
+    },
+    "T095": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "16d0461c9231f83c3b7740ce354d91615111b33b5cf989b03f3871606bba8252"
+    },
+    "T096": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "033e7eec7a0bbaf8c87bee9f3c7ecd1446eb2e9562516375fe3a7ca92522fc96"
+    },
+    "T097": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "30ec5c6f6ef6863d931f6c683ba5a32b6f9d0176f5d1ca6c5f77dbca0c8eac71"
+    },
+    "T098": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "c0c4c15907cc655f2d0c2da70759594967f84ad0d89c618db543463eefabbcb2"
+    },
+    "T099": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "30015aad7b0b759726f321d77a07889da1c32b5eea747d1bcde9d5f9aa5ba973"
+    },
+    "T107": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "d5dba1d29298245fc010a9b6b6db097e7800db84684ccc85fef2ca7c8a9c9867"
+    },
+    "T108": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "2b8dd3d38459dfe62e5ada9c7aece8dbb0df9c5dfcdae85dd0fbf0b67139cc80"
+    },
+    "T141": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "330420d42402eeac3e2039543a37a953ff0ccef1c4e3b780441280102081738e"
+    },
+    "T142": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "f120dcd6e573dd6a237a1977b4c37773363ffa7168c9952682c5285c1980179d"
+    },
+    "T143": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "30d4ee2da5fd8918700b9578548d54aa4d14aebb322559b0042dbea44675ea38"
+    },
+    "T154": {
+      "strategy_version": "turan200-20261025-v2",
+      "strategy_config_hash": "45055abd2f7fc5a0d103e23e64275b140d18fcbf8d8cf1a9e3721e46c8115c21"
+    }
+  }
+}

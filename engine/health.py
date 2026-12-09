@@ -35,8 +35,11 @@ def main():
     market=load(DATA/'market.json',{})
     mtf=load(DATA/'mtf.json',{})
     paper=load(DATA/'paper.json',{})
+    radar=load(DATA/'v4-radar.json',{})
     if not market.get('fetched_at') or not paper.get('updated_at') or not mtf.get('fetched_at'):
         raise RuntimeError('Incomplete central pilot modules')
+    if not radar.get('scan_id') or radar.get('source_mtf_at')!=mtf.get('fetched_at'):
+        raise RuntimeError('HEALTH_PUBLICATION_SCAN_MISMATCH')
     h=load(ARCH,{'schema_version':2,'records':[]})
     previous=h['records'][-1] if h['records'] else None
     last=previous['completed_at'] if previous else None
@@ -54,6 +57,7 @@ def main():
         quality='SCHEDULE_UNVERIFIED'
     record={'completed_at':UTC,'trigger':event,'run_id':run_id,
        'scan_id':hashlib.sha256((UTC+'|'+run_id+'|'+market.get('fetched_at','')).encode()).hexdigest()[:20],
+       'publication_scan_id':radar['scan_id'],
        'model_version':mtf.get('model_version'),
        'attempted':attempted,
        'successful_3tf':successful,
@@ -63,6 +67,7 @@ def main():
     h['records']=[r for r in h['records'] if (NOW-dt.datetime.fromisoformat(r['completed_at'])).days<=90]
     schedules=sum(r['trigger']=='schedule' for r in h['records'])
     report={'updated_at':UTC,'status':quality,'last_trigger':event,'last_scan_id':record['scan_id'],
+       'publication_scan_id':radar['scan_id'],
        'records_total':len(h['records']),'observed_real_scheduled_runs':schedules,
        'schedule_proven':schedules>=2,
        'attempted':record['attempted'],'successful_3tf':record['successful_3tf'],

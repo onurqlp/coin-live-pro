@@ -79,6 +79,9 @@ def close_books(books, market, now, request):
         elif o['status']=='PENDING':
             o.update(status='NO_FILL',reason='USER_CLOSE_ALL',close_request_id=request)
             report['cancelled'].append('pilot:'+o['id'])
+    # A success receipt must not hide malformed or unclosed exposure.
+    if any(t.get('status')=='OPEN' or float(t.get('remaining_qty') or 0)>1e-9 for t in result['spark']['tickets']) or any(o.get('status')=='FILLED' or float(o.get('remaining_qty') or 0)>1e-9 for o in result['strict']['orders'].values()) or any(o.get('status') in ('FILLED','DATA_GAP') and not o.get('exit_at') and (o.get('status')=='FILLED' or o.get('fill_price') is not None) for o in result['pilot']['orders'].values()):
+        raise ValueError('CLOSE_ALL_RESIDUAL_EXPOSURE')
     equity = spark.ledger_stats(result['spark']['tickets'])
     report.update(spark_equity_after_usdt=equity['virtual_equity_usdt'],
                   new_cash_after_ms=(now//3600000+1)*3600000,

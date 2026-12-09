@@ -119,8 +119,9 @@ def replay_symbol(rows,symbol,market,source_hash,btc_rows=None):
         'first_bar':iso(rows[0][0]),'last_bar':iso(rows[-1][0]),'bars':len(rows),'market':market}
 
 def report(symbol_results):
-    events=[e for s in symbol_results.values() for e in s['events']];cohorts=report_results(events)
-    splits={name:report_results([e for e in events if e['split']==name]) for name in ('DISCOVERY','HOLDOUT','PURGED_BOUNDARY')}
+    events=[e for s in symbol_results.values() for e in s['events']];register={r['id']:r for r in registry()}
+    cohorts=report_results(events,register)
+    splits={name:report_results([e for e in events if e['split']==name],register) for name in ('DISCOVERY','HOLDOUT','PURGED_BOUNDARY')}
     for cohort in cohorts['cohorts']:
         items=[e for e in events if e['strategy_id']==cohort['strategy_id'] and e['rules_hash']==cohort['rules_hash']]
         cohort['arm_risk_diagnostics']={}

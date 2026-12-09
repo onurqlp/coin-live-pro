@@ -47,3 +47,16 @@
 
 /* Versioned paired research results, usable on phone and desktop. */
 .research-panel{margin:16px 0}.research-panel h4{margin:24px 0 10px}.research-panel p{color:var(--muted,#a8b8c8);line-height:1.65;font-size:13px}.research-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.research-results{width:100%;border-collapse:collapse;min-width:660px;font-size:13px}.research-results th,.research-results td{padding:12px 10px;text-align:left;border-bottom:1px solid #27384b;font-variant-numeric:tabular-nums;vertical-align:top}.research-results th{color:#9cafc4;font-size:11px}.research-results small{display:block;color:#8fa2b8;margin-top:4px;font-size:10px}.research-results .up{color:#56d8aa}.research-results .down{color:#ff8e91}.research-note{font-size:11px!important}.research-panel details{margin:16px 0}.research-panel summary{cursor:pointer;color:#8ed7d5}
+
+/* GO4 evidence: additive layout, no change to existing navigation. */
+.go4-state{padding:10px 12px;border:1px solid #566c80;border-radius:8px;overflow-wrap:anywhere;font-size:12px}
+.go4-state.go4-fresh{border-color:#38876a;color:#8ed8ba}
+.go4-state.go4-stale{border-color:#a47d44;color:#f1cf94}
+.go4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin:8px 0 14px;min-width:0}
+.go4-fact{min-width:0;background:#0e1a2a;border:1px solid #283b4d;border-radius:7px;padding:10px;overflow-wrap:anywhere}
+.go4-fact small,.go4-fact strong{display:block;line-height:1.4}
+.go4-fact small{font-size:11px;color:#a9bdce}.go4-fact strong{font-size:14px;font-variant-numeric:tabular-nums;margin-top:5px}
+.go4-note{font-size:12px;line-height:1.55;color:#a8bdcc;overflow-wrap:anywhere}
+.go4-strategy{margin:12px 0;min-width:0}.go4-strategy summary{cursor:pointer;line-height:1.5;color:#8ed7d5}
+.go4-strategy h4{font-size:12px;margin:12px 0 4px}.go4-strategy .go4-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:420px){.go4-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.go4-fact{padding:8px}.go4-fact strong{font-size:12px}}

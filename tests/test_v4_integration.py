@@ -49,6 +49,7 @@ class TestV4OfflineIntegrated(unittest.TestCase):
             finally:v4_lifecycle.DATA=original_data
             wallet,account=v4_paper.advance({},life,market,now,{}, {},policy)
             account['scan_id']=board['scan_id']
+            health['publication_scan_id']=board['scan_id']
             shadow=v4_shadow.build({},life['events'],now,{}, {},policy)
             shadow_public={'scan_id':board['scan_id'],'updated_at':v4_lifecycle.iso(now),
                            'model_version':v4_shadow.VERSION,'combined_with_main_cash':False}

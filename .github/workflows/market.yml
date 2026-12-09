@@ -41,6 +41,10 @@ on:
       - 'engine/**'
       - '.github/workflows/market.yml'
       - 'scripts/uzayx_pnl_report.py'
+      - 'scripts/uzayx_failure_receipt.py'
+      - 'scripts/uzayx_epoch_cutover.py'
+      - 'tests/test_uzayx_cash_gap_regression.py'
+      - 'tests/test_uzayx_go2b_recovery.py'
       - 'scripts/turan_ledger_shards.py'
       - 'tests/test_turan_ledger_shards.py'
       - 'web/uzayx/app.js'
@@ -96,7 +100,10 @@ jobs:
           import datetime,json,pathlib
           p=pathlib.Path('web/data/v4-context.json')
           q=pathlib.Path('archive/v4-context-ledger.json');q.parent.mkdir(exist_ok=True,parents=True)
-          q.write_text(json.dumps({'model_version':'4.0.0-context-research-a1','events':[], 'sources':{'all':'UNAVAILABLE'}}))
+          if not q.exists():
+              q.write_text(json.dumps({'model_version':'4.0.0-context-research-a1','events':[], 'sources':{'all':'UNAVAILABLE'}}))
+          else:
+              assert isinstance(json.loads(q.read_text())['events'],list), 'Context ledger invalid; refuse reset'
           p.write_text(json.dumps({'model_version':'4.0.0-context-research-a1',
               'updated_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
               'source_status':{'all':'UNAVAILABLE'},'latest_items':[],'observations':{},
@@ -270,6 +277,8 @@ jobs:
       - name: Reconcile all strategy and paper account PNL by full ledger
         run: |
           python3 -m unittest discover -s tests -p test_uzayx_pnl_report.py
+          python3 -m unittest discover -s tests -p test_uzayx_cash_gap_regression.py
+          python3 -m unittest discover -s tests -p test_uzayx_go2b_recovery.py
           python3 scripts/uzayx_pnl_report.py
       - name: Build TURAN independent evidence index and append-only learning journal
         run: |
@@ -317,13 +326,9 @@ jobs:
           git add archive/v3-paper-legacy-snapshot.json archive/v4-paper-ledger.json archive/v4-shadow-ledger.json archive/v4-oi-timeseries.json archive/v4-anomaly-study.json archive/v4-context-ledger.json archive/v4-early-ledger.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'data: 7-timeframe radar, paper pilot, 90-day event and cron provenance [skip ci]'
-          for try in 1 2 3; do
-            git fetch origin main
-            git rebase origin/main
-            if git push origin HEAD:main; then exit 0; fi
-            sleep "$((try*3))"
-          done
-          exit 1
+          # A concurrent source commit invalidates the scanned snapshot. Never
+          # rebase generated ledgers onto untested source; next scan uses new HEAD.
+          git push origin HEAD:main
       # GITHUB_TOKEN pushes don't trigger downstream push workflows.
       # Publish the verified data and site directly from this scheduled run.
       - name: Configure existing Pages site
@@ -332,6 +337,20 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: web
+          name: github-pages
       - name: Publish refreshed UZAYX production site
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages
+      - name: Capture failed scan without publishing unvalidated data
+        if: ${{ failure() }}
+        run: python3 scripts/uzayx_failure_receipt.py
+      - name: Retain bounded paper-only diagnostic artifact
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: uzayx-failed-scan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: go2b-failure/
+          retention-days: 3
+          if-no-files-found: warn

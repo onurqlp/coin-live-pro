@@ -15,6 +15,7 @@ from collections import Counter,defaultdict
 
 from uzayx_research import closed_rows, number
 from v4_early import epoch
+from turan_evaluation import four_arm, forward_holdout, capacity_report, arm_reason
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCHEMA = 'turan.experiments.v1'
@@ -175,7 +176,12 @@ def _independent_experiment_identity(item, registry):
         item.get('reference_price'),item.get('atr_pct'),item.get('spread_bps'))
     # If an event ID is absent, the record cannot safely be deduplicated.
     if not event:
-        event_identity=('EXPERIMENT',item.get('experiment_id'))
+        # Historical replay has a frozen source archive hash, not live event IDs.
+        if (item.get('exchange')=='BINANCE' and item.get('source_hash') and
+                item.get('symbol') and item.get('direction') in ('LONG','SHORT') and
+                isinstance(item.get('decision_ms'),int)):
+            event_identity=('REPLAY',item['source_hash'],item['symbol'],item['direction'],item['decision_ms'],item.get('split'))
+        else:event_identity=('EXPERIMENT',item.get('experiment_id'))
     return cohort, event_identity, group if current else None
 
 
@@ -185,9 +191,10 @@ def _paired_record(items, metadata):
     record=dict(metadata)
     record.update(experiments=len(items),episode_clusters=len({i['episode_id'] for i in items}),
         market_days=len({i['decision_ms']//86400000 for i in items}),complete_net_usdt=None)
+    record['four_arm_common']=four_arm(items)
     for name,right in (('original_inverse','INVERSE'),('original_wait','WAIT')):
-        pairs=[i for i in items if i['arms']['ORIGINAL']['status']=='CLOSED' and
-            i['arms'][right]['status'] in ('CLOSED','NO_CONFIRMATION')]
+        pairs=[i for i in items if arm_reason(i['arms'].get('ORIGINAL'),'ORIGINAL') is None and
+            arm_reason(i['arms'].get(right),right) is None]
         left=sum(i['arms']['ORIGINAL']['modeled_net_usdt'] for i in pairs)
         total=sum(i['arms'][right]['modeled_net_usdt'] for i in pairs)
         clusters=defaultdict(list)
@@ -209,11 +216,20 @@ def report_results(experiments, registry=None):
     independent=defaultdict(dict)
     independent_groups=defaultdict(set)
     raw_group_counts=Counter()
+    conflicts=defaultdict(set)
     for item in experiments:
         key=tuple(item.get(k) for k in ('strategy_id','strategy_version','rules_hash','exchange','contract_type','experiment_policy'))
         by_strategy[key].append(item)
         cohort,event,group=_independent_experiment_identity(item,registry)
-        independent[cohort].setdefault(event,item)
+        previous=independent[cohort].get(event)
+        if previous is None:independent[cohort][event]=item
+        else:
+            # Do not choose the most profitable or most complete equivalent record.
+            # Divergent arm evidence is withheld from deduplicated comparison.
+            def terminal(x):
+                return tuple((k,x['arms'].get(k,{}).get('status'),x['arms'].get(k,{}).get('modeled_net_usdt')) for k in ARMS)
+            if terminal(previous)!=terminal(item):conflicts[cohort].add(event)
+            if str(item.get('experiment_id'))<str(previous.get('experiment_id')):independent[cohort][event]=item
         independent_groups[cohort].add(item.get('strategy_id'))
         raw_group_counts[cohort]+=1
     cohorts=[]
@@ -223,13 +239,13 @@ def report_results(experiments, registry=None):
     independent_cohorts=[]
     for key,events in sorted(independent.items(),key=lambda kv:str(kv[0])):
         hypothesis,version,rules_hash,exchange,contract,policy=key
-        items=list(events.values())
+        items=[i for e,i in events.items() if e not in conflicts[key]]
         ids=sorted(independent_groups[key])
         equivalence=hypothesis.removeprefix('EQUIVALENCE:') if hypothesis.startswith('EQUIVALENCE:') else None
-        duplicate_count=raw_group_counts[key]-len(items)
+        duplicate_count=raw_group_counts[key]-len(events)
         metadata=dict(hypothesis_id=hypothesis,equivalence_group=equivalence,
             strategy_ids=ids,raw_experiment_records=raw_group_counts[key],
-            duplicate_equivalent_records=duplicate_count,strategy_version=version,rules_hash=rules_hash,
+            duplicate_equivalent_records=duplicate_count,conflicting_equivalent_events=len(conflicts[key]),strategy_version=version,rules_hash=rules_hash,
             exchange=exchange,contract_type=contract,experiment_policy=policy)
         independent_cohorts.append(_paired_record(items,metadata))
     independent_count=sum(len(events) for events in independent.values())
@@ -238,6 +254,8 @@ def report_results(experiments, registry=None):
         'raw_experiment_records':len(experiments),
         'independent_experiment_count':independent_count,
         'duplicate_equivalent_records':len(experiments)-independent_count,
+        'conflicting_equivalent_events':sum(len(v) for v in conflicts.values()),
+        'deduplicated_count_not_statistical_independence':True,
         'portfolio_return':False,'pairing':'SAME_EXPERIMENT_ID_AND_IMMUTABLE_RULE_VERSION',
         'independent_pairing':'SAME_EVENT_AND_IMMUTABLE_RULE_VERSION',
         'funding':'UNKNOWN','liquidation':'UNKNOWN','complete_net_usdt':None,
@@ -338,6 +356,7 @@ def advance(prior, bank, manifest, pack, now):
         funding='UNKNOWN',liquidation='UNKNOWN',complete_net_usdt=None,
         episode_definition='COIN_DIRECTION_UTC_DAY_CLUSTER_NOT_PROVEN_INDEPENDENT',
         paired_results=paired,
+        forward_holdout=forward_holdout(ledger['experiments'],registry,now),
         raw_experiment_record_count=len(by_id),
         independent_experiment_count=paired['independent_experiment_count'],
         duplicate_equivalent_experiment_count=paired['duplicate_equivalent_records'],
@@ -362,6 +381,10 @@ def main():
         read('web/data/uzayx-strategy-bank.json'),read('web/data/v4-manifest.json'),
         pack,now)
     report['source_recovery']=recovery
+    cash=read('archive/v4-spark-paper-ledger.json')
+    if cash.get('last_scan_id')!=report['scan_id'] or cash.get('no_real_orders') is not True:
+        raise ValueError('TURAN_CAPACITY_SOURCE_MISMATCH')
+    report['capacity_audit']=capacity_report(ledger['experiments'],cash['tickets'])
     save(archive,ledger);save(ROOT/'web/data/turan-experiments.json',report)
     print('TURAN_EXPERIMENTS',report['experiment_count'],'new',report['new_experiments'],
         'settled arms',report['settled_arms'],'NO_NEW_EVIDENCE',report['no_new_evidence_count'])

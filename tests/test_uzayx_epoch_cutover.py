@@ -25,12 +25,12 @@ class TestEpochCutover(unittest.TestCase):
             }
             old={
                 'spark-ledger':{'model_version':'4.0.3-spark-paper-a1',
-                    'no_real_orders':True,'tickets':[{'event_id':'old','status':'OPEN',
+                    'no_real_orders':True,'tickets':[{'event_id':'old','status':'CLOSED',
                     'reference_notional_usdt':10}]},
                 'v4-ledger':{'model_version':'4.0.0-paper-a1',
-                    'no_real_orders':True,'orders':{'q':{'status':'FILLED'}}},
+                    'no_real_orders':True,'orders':{'q':{'status':'CLOSED'}}},
                 'spark-public':{'all_events_count':1,
-                    'summary':{'counts':{'OPEN':1,'CLOSED':0,'WAITING_FUTURE_BAR':0}}},
+                    'summary':{'counts':{'OPEN':0,'CLOSED':1,'WAITING_FUTURE_BAR':0}}},
                 'v4-public':{'no_real_orders':True},
             }
             before={}
@@ -46,6 +46,13 @@ class TestEpochCutover(unittest.TestCase):
             epoch_path.write_text(json.dumps({'epoch_id':name}))
             at=dt.datetime(2026,10,19,14,0,tzinfo=dt.timezone.utc)
             with mock.patch.object(cutover,'ROOT',base),mock.patch.object(cutover,'EPOCH',epoch_path),mock.patch.object(cutover,'SOURCES',paths):
+                # An open exposure must never disappear into a retired epoch.
+                unsafe=json.loads(before['spark-ledger']);unsafe['tickets'][0]['status']='OPEN'
+                paths['spark-ledger'].write_text(json.dumps(unsafe),encoding='utf8')
+                with self.assertRaisesRegex(RuntimeError,'EPOCH_OPEN_EXPOSURE'):
+                    cutover.main(now=at)
+                self.assertFalse((base/'archive/epochs'/name).exists())
+                paths['spark-ledger'].write_bytes(before['spark-ledger'])
                 self.assertTrue(cutover.main(now=at))
                 checkpoint=json.loads((base/'archive/epochs'/name/'checkpoint.json').read_text())
                 self.assertEqual(checkpoint['previous_all_events_count'],1)

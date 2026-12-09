@@ -104,17 +104,21 @@ def ledger_stats(tickets):
     totals={'WAITING_FUTURE_BAR':0,'OPEN':0,'CLOSED':0,
             'DATA_GAP':0,'INVALID_LEVEL':0,'CAPACITY_BLOCKED':0,'OPPOSITE_CANCELLED':0}
     realized=0.0;floating=0.0;exposure=0.0;fees=0.0
+    stale_open=0
     for t in tickets:
         state=t['status']
         totals[state]=totals.get(state,0)+1
         realized+=float(t.get('realized_net_usdt') or 0)
-        if state=='OPEN':floating+=float(t.get('unrealized_net_usdt') or 0)
+        if state=='OPEN':
+            floating+=float(t.get('unrealized_net_usdt') or 0)
+            stale_open+=int(t.get('valuation_status')=='STALE_MARK_NO_BACKFILL')
         fees+=float(t.get('fees_estimated_usdt') or 0)
         if state=='OPEN':exposure+=float(t.get('remaining_notional_usdt') or 0)
     return {'counts':totals,'virtual_equity_usdt':round(START_CASH+realized+floating,5),
             'realized_net_usdt':round(realized,5),'unrealized_net_usdt':round(floating,5),
             'open_reference_exposure_usdt':round(exposure,4),
-            'estimated_fees_usdt':round(fees,5)}
+            'estimated_fees_usdt':round(fees,5),
+            'stale_open_count':stale_open,'open_marks_complete':stale_open==0}
 def utc_day(value):
     try:
         ts=dt.datetime.fromisoformat(str(value).replace('Z','+00:00'))
@@ -380,6 +384,8 @@ def advance(prior,early,mtf_doc,now_ms,candles):
           isinstance(x,dict) and isinstance(x.get('t'),int) and
           x['t']+BAR<=now_ms-1500],key=lambda x:x['t'])
         if t['status']=='WAITING_FUTURE_BAR':
+            # Historical recovery belongs exclusively to already-filled exposure.
+            rows=[b for b in rows if not b.get('recovered_history')]
             start=((t['entry_at_ms']//BAR)+1)*BAR
             nextbar=next((b for b in rows if b['t']>=start),None)
             if nextbar is None:
@@ -442,7 +448,15 @@ def advance(prior,early,mtf_doc,now_ms,candles):
         for bar in after:
             expected=t['last_processed_ms']+BAR
             if bar['t']!=expected or not all(valid(bar.get(k)) for k in ('o','h','l','c')):
-                t['status']='DATA_GAP';t['valuation_status']='NON_CONTIGUOUS_FUTURE_5M';break
+                # A filled ticket remains OPEN: its last verified mark, fees,
+                # quantity and risk reservation cannot disappear on a source gap.
+                # Never skip the missing/invalid bar or infer a later exit.
+                t['valuation_status']='STALE_MARK_NO_BACKFILL'
+                t['data_gap_expected_bar_ms']=expected
+                break
+            t.pop('data_gap_expected_bar_ms',None)
+            t['valuation_status']=('OPPOSITE_EXIT_WAITING_CLOSED_5M'
+                if t.get('opposition_close_after_ms') is not None else 'VERIFIED_FUTURE_5M')
             t['last_processed_ms']=bar['t']
             if (t.get('opposition_close_after_ms') is not None and
                 bar['t']>=t['opposition_close_after_ms']):
@@ -476,7 +490,8 @@ def advance(prior,early,mtf_doc,now_ms,candles):
             if t['status']=='CLOSED':
                 t['unrealized_net_usdt']=0.0;t['valuation_status']='SETTLED';break
             mark(t,bar['c'])
-        if t['status']=='OPEN' and now_ms-t['last_processed_ms']>30*60000:
+        if t['status']=='OPEN' and (t.get('data_gap_expected_bar_ms') is not None or
+                now_ms-t['last_processed_ms']>30*60000):
             t['valuation_status']='STALE_MARK_NO_BACKFILL'
     tickets=sorted(index.values(),key=lambda x:(x['entry_at_ms'],x['event_id']),reverse=True)
     doc={**old,'tickets':tickets,'last_scan_id':early['scan_id'],
@@ -532,6 +547,8 @@ def advance(prior,early,mtf_doc,now_ms,candles):
             'entry_open_reference':t.get('entry_open_reference'),
             'hourly_threshold':t.get('hourly_threshold'),
             'valuation_status':t.get('valuation_status'),
+            'last_processed_ms':t.get('last_processed_ms'),
+            'data_gap_expected_bar_ms':t.get('data_gap_expected_bar_ms'),
             'opposition_requested_at_utc':t.get('opposition_requested_at_utc'),
         } for t in tickets if t['status']=='OPEN'],
         'open_positions_complete':True,
@@ -542,6 +559,51 @@ def advance(prior,early,mtf_doc,now_ms,candles):
             close_request_id=doc.get('close_request_id'),
             new_entries_require_exact_strategy=True)
     return doc,published
+def recover_open_gaps(tickets,candles,now,fetch=mtf.history_5m_page,budget=8):
+    """Repair only already-filled positions, one page per selected symbol/run.
+    No retroactive entry, no synthetic candle, no skip over a missing interval.
+    Round-robin by time slot so one unavailable instrument cannot starve others.
+    """
+    needs={}
+    for t in tickets:
+        if t.get('status')!='OPEN' or not valid(t.get('fill_price')) or not valid(t.get('remaining_qty')):continue
+        last=t.get('last_processed_ms')
+        if not isinstance(last,int):continue
+        expected=last+BAR
+        if expected+BAR>now-1500:continue
+        rows=candles.get(t['symbol']) or []
+        if any(b.get('t')==expected and all(valid(b.get(k)) for k in ('o','h','l','c')) for b in rows):continue
+        needs[t['symbol']]=min(needs.get(t['symbol'],expected),expected)
+    symbols=sorted(needs)
+    if symbols:
+        offset=(now//BAR*max(1,budget))%len(symbols)
+        symbols=symbols[offset:]+symbols[:offset]
+    for symbol in symbols[:max(0,budget)]:
+        expected=needs[symbol]
+        try:history=fetch(symbol[:-4]+'-USDT-SWAP',expected,now)
+        except (OSError,ValueError,RuntimeError,TimeoutError) as exc:
+            print('SPARK_HISTORY_UNAVAILABLE',symbol,type(exc).__name__,flush=True);continue
+        # Keep only a contiguous prefix. Recent data remains authoritative if
+        # identical; conflicting OHLC never replaces the existing observation.
+        recent={b['t']:b for b in candles.get(symbol,[]) if isinstance(b.get('t'),int)}
+        found={}
+        for b in history:
+            ts=b.get('t')
+            if not isinstance(ts,int) or ts<expected or ts+BAR>now-1500 or not all(valid(b.get(k)) for k in ('o','h','l','c')):continue
+            old=recent.get(ts)
+            if old and all(valid(old.get(k)) for k in ('o','h','l','c')) and any(old[k]!=b[k] for k in ('o','h','l','c')):break
+            found[ts]=b
+        cursor=expected
+        while cursor in found:
+            old=recent.get(cursor)
+            if not old or not all(valid(old.get(k)) for k in ('o','h','l','c')):
+                recent[cursor]={**found[cursor],'recovered_history':True}
+            cursor+=BAR
+        if cursor>expected:
+            candles[symbol]=[recent[k] for k in sorted(recent)]
+            print('SPARK_HISTORY_RECOVERED',symbol,(cursor-expected)//BAR,flush=True)
+    return candles
+
 def main():
     now=int(dt.datetime.now(dt.timezone.utc).timestamp()*1000)
     early=v4_paper.read(DATA/'v4-early.json',{})
@@ -566,6 +628,7 @@ def main():
             candles[symbol]=mtf.request(symbol[:-4]+'-USDT-SWAP','5m')
         except Exception:
             candles[symbol]=[]
+    recover_open_gaps(prior.get('tickets',[]),candles,now)
     doc,public=advance(prior,early,mtf_doc,now,candles)
     v4_paper.save(ARCH,doc)
     v4_paper.save(DATA/'v4-spark-paper.json',public)

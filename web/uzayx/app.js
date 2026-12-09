@@ -291,7 +291,12 @@
     if($('reload').disabled)return;
     $('reload').disabled=true;set('connection','Yükleniyor…');$('connection').className='status';faults=[];
     try{
-    try{sourceCommit=await currentHead();sourceError=null;}catch(e){sourceCommit=null;sourceError=String(e.message||e);faults.push('commit pin');}
+    try{sourceCommit=await currentHead();sourceError=null;}catch(e){
+      sourceCommit=null;sourceError=String(e.message||e);faults.push('commit pin');
+      db={strategyMode:true};lastCheckedAt=new Date().toISOString();renderReleaseMeta();renderConnection();
+      renderTop();renderRadar();renderLearn();renderFunds();renderResearch();renderSystem();renderLeverage();
+      publishedValidity=false;window.dispatchEvent(new CustomEvent('uzayx:loaded',{detail:{db,sourceCommit,faults:[...faults]}}));return;
+    }
     const releaseRoot=sourceCommit?'https://raw.githubusercontent.com/'+OWNER_REPO+'/'+sourceCommit+'/web/':'https://raw.githubusercontent.com/'+OWNER_REPO+'/main/web/';
     const entries=[...Object.entries(FILES).map(([key,fn])=>[key,dataUrl(fn)]),['release',releaseRoot+'release.json'],['support',MAKINE+'?ts='+Date.now()]];
     const results=await Promise.allSettled(entries.map(([,url])=>getJson(url)));
@@ -303,7 +308,7 @@
     const id=db.manifest?.scan_id;
     const feeds=[db.radar,db.paper,db.spark,db.review,db.early];
     if(!db.strategyBank||db.strategyBank.policy!=='TURAN200_ONLY'||db.strategyBank.registry_count!==200||db.strategyBank.no_real_orders!==true||db.strategyBank.source_mtf_at!==db.spark?.source_mtf_at)faults.push('STRATEGY_200_SOURCE_MISMATCH');
-    if(!id || feeds.some(f=>!f || f.scan_id!==id)){faults.push('SCAN_ID_MISMATCH');db.radar=null;}
+    if(!id || (db.health?.publication_scan_id??db.health?.last_scan_id)!==id || feeds.some(f=>!f || f.scan_id!==id)){faults.push('SCAN_ID_MISMATCH');db.radar=null;}
     renderReleaseMeta();
     renderConnection();
     lastCheckedAt=new Date().toISOString();

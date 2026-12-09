@@ -72,6 +72,14 @@ def recovery_decision(diagnosis, runs, now=None, cooldown_minutes=20):
     for run in runs:
         if run.get("status") in ("queued", "in_progress", "waiting", "pending", "requested"):
             return {"dispatch": False, "reason": "SCAN_ALREADY_RUNNING_OR_QUEUED"}
+    # Keep scheduled scans available, but stop watchdog dispatch storms when
+    # three completed failures share one unchanged source revision.
+    completed=[r for r in runs if r.get('status')=='completed' and r.get('conclusion')!='cancelled']
+    streak=completed[:3]
+    if len(streak)==3 and all(r.get('conclusion') in ('failure','timed_out','startup_failure') for r in streak):
+        sha=streak[0].get('head_sha')
+        if sha and all(r.get('head_sha')==sha for r in streak) and runs and runs[0].get('head_sha')==sha:
+            return {'dispatch':False,'reason':'REPEATED_FAILURE_SAME_SHA_SCHEDULE_ONLY'}
     recent = []
     for run in runs:
         started = parse_utc(run.get("created_at"))

@@ -52,6 +52,9 @@ def main(now=None):
     tickets = docs['spark-ledger'].get('tickets')
     if not isinstance(tickets, list) or len(tickets) != docs['spark-public'].get('all_events_count'):
         raise RuntimeError('Old ledger/public count mismatch')
+    # Do not hide open risk in a retired epoch. Explicit closure is a separate action.
+    if any(t.get('status')=='OPEN' or float(t.get('remaining_qty') or 0)>0 for t in tickets) or any(o.get('status')=='FILLED' or float(o.get('remaining_qty') or 0)>0 for o in docs['v4-ledger'].get('orders',{}).values()):
+        raise RuntimeError('EPOCH_OPEN_EXPOSURE_REFUSE_RESET')
     archive_dir = ROOT / 'archive' / 'epochs' / name
     checkpoint_path = archive_dir / 'checkpoint.json'
     if checkpoint_path.exists():

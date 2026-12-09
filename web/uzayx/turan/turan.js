@@ -10,7 +10,7 @@
   const stateLabel = x => ({IMPLEMENTED_FORWARD_PAPER:'İleri sanal deney',BLOCKED_REQUIRED_EVIDENCE:'Kaynak bekleniyor',IMPLEMENTED_CONTROL:'Kontrol / araştırma',RESEARCH_ONLY:'Önceki araştırma'}[x]||x||'Araştırma');
   const evaluationLabel = x => ({SIGNAL:'Araştırma sinyali eşleşti',NO_SIGNAL:'Sinyal yok',BLOCKED_SOURCE:'Kaynak/veri engeli',CONTROL_RESEARCH_ONLY:'Kontrol / bağımsız giriş değil',MISSING_REGISTRY_RECORD:'Katalog kaydı eksik'}[x]||'Bu döngüde kayıt yok');
   const displayView = {command:'Komuta merkezi',arena:'Strateji arenası',inverse:'Ters yön deneyleri',cases:'Olay hafızası',progress:'Öğrenim ilerlemesi',learning:'Öğrenme laboratuvarı',sources:'Veri ve sistem'};
-  let data=null,journeySources=null,health=null,limit=30;
+  let data=null,journeySources=null,health=null,limit=30,go4=null;
   function go(view){
     if(!displayView[view])return;
     Object.keys(displayView).forEach(id=>{
@@ -38,21 +38,20 @@
     return Number.isFinite(newer)&&(!Number.isFinite(older)||newer>=older)?candidate:prior;
   }
   async function download(){
-    let url='https://raw.githubusercontent.com/onurqlp/coin-live-pro/main/web/data/turan-core.json?ts='+Date.now();
-    let pinned=null;
-    try{
-      const r=await fetch('https://api.github.com/repos/onurqlp/coin-live-pro/commits/main',{cache:'no-store'});
-      if(r.ok){const j=await r.json();if(/^[a-f0-9]{40}$/.test(j.sha||'')){pinned=j.sha;url='https://raw.githubusercontent.com/onurqlp/coin-live-pro/'+pinned+'/web/data/turan-core.json';}}
-    }catch(e){ /* Fall back to uncached main source. */ }
+    const head=await fetch('https://api.github.com/repos/onurqlp/coin-live-pro/commits/main',{cache:'no-store'});
+    if(!head.ok)throw Error('GitHub kaynak sürümü doğrulanamadı');
+    const pinned=(await head.json()).sha;
+    if(!/^[a-f0-9]{40}$/.test(pinned||''))throw Error('Geçersiz kaynak sürümü');
+    const url='https://raw.githubusercontent.com/onurqlp/coin-live-pro/'+pinned+'/web/data/turan-core.json';
     const r=await fetch(url,{cache:'no-store'});
     if(!r.ok)throw Error('TURAN raporu erişilemiyor (HTTP '+r.status+')');
     const d=await r.json();
     if(d.schema!=='turan.core.v1'||d.no_real_orders!==true||d.research_only!==true||!Array.isArray(d.strategies)||d.strategies.length!==230||!d.source_alignment||Object.values(d.source_alignment).some(x=>x!==true))throw Error('TURAN kaynak bütünlüğü doğrulanamadı');
     journeySources=null;
     {
-      const root='https://raw.githubusercontent.com/onurqlp/coin-live-pro/'+(pinned||'main')+'/web/data/';
-      const results=await Promise.allSettled(['ops-report.json','turan-experiments.json','v4-spark-paper.json','turan-replay.json','health.json'].map(async name=>{
-        const response=await fetch(root+name+(pinned?'':'?ts='+Date.now()),{cache:'no-store'});
+      const root='https://raw.githubusercontent.com/onurqlp/coin-live-pro/'+pinned+'/web/data/';
+      const results=await Promise.allSettled(['ops-report.json','turan-experiments.json','v4-spark-paper.json','turan-replay.json','health.json','v4-manifest.json'].map(async name=>{
+        const response=await fetch(root+name,{cache:'no-store'});
         if(!response.ok)throw Error(name+' HTTP '+response.status);
         return response.json();
       }));
@@ -66,7 +65,10 @@
       }
       if(results[3].status==='fulfilled')d.replay=preferVerifiedReplay(d,results[3].value);
       const h=results[4].status==='fulfilled'?results[4].value:null;
-      health=h&&['OK','DEGRADED_SCHEDULE_GAP'].includes(h.status)?h:null;
+      const manifest=results[5].status==='fulfilled'?results[5].value:null;
+      go4=window.TuranGO4.model(d,manifest,h,pinned);
+      if(!go4.fresh.aligned)throw Error('TURAN ve yayın manifesti aynı taramada doğrulanamadı');
+      health=go4.fresh.healthAligned?h:null;
     }
     return d;
   }
@@ -122,6 +124,7 @@
   function sourceColor(s){return s.status==='SCANNED'&&s.age_minutes!==null&&s.age_minutes<25?'good':s.status==='NOT_COLLECTED'||String(s.status).includes('UNAVAILABLE')?'bad':'warn';}
   function sourceStatus(s){const age=typeof s.age_minutes==='number'?' · '+number(s.age_minutes,1)+' dk':'';return String(s.status||'UNAVAILABLE').replace(/_/g,' ')+age;}
   function showArena(){
+    if(!data)return;
     let s=data.strategies||[];
     const q=($('strategy-search').value||'').trim().toLocaleLowerCase('tr-TR'), f=$('strategy-filter').value, order=$('strategy-order').value;
     s=s.filter(x=>(f==='ALL'||x.state===f)&&(!q||[x.id,x.name,x.family,x.required_source].some(y=>String(y||'').toLocaleLowerCase('tr-TR').includes(q))));
@@ -138,6 +141,7 @@
     $('show-more').hidden=s.length<=limit;
   }
   function showCases(){
+    if(!data)return;
     const q=($('case-search').value||'').trim().toLocaleLowerCase('tr-TR'),f=$('case-filter').value;
     const filtered=(data.recent_cases||[]).filter(x=>(f==='ALL'||x.horizon_1h_state===f||(f==='TRACKING'&&x.horizon_1h_state!=='OBSERVED'))&&(!q||[x.symbol,x.strategy_id].some(y=>String(y||'').toLocaleLowerCase('tr-TR').includes(q))));
     $('cases-body').innerHTML=filtered.length?filtered.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b> <span class="event-direction '+(x.side==='SHORT'?'short':'')+'">'+esc(x.side)+'</span></td><td>'+esc(x.strategy_id)+'</td><td>'+clock(x.observed_at_utc)+'</td><td>'+esc(x.horizon_1h_state==='OBSERVED'?signed(x.direction_1h_pct,'%'):'—')+'</td><td><span class="badge '+(x.horizon_1h_state==='OBSERVED'?'':'pending')+'">'+esc(x.horizon_1h_state==='OBSERVED'?'Ölçüldü':'İzleniyor / eksik')+'</span></td></tr>').join(''):'<tr><td colspan="5">Bu filtrede olay bulunamadı.</td></tr>';
@@ -260,6 +264,8 @@
       '<p class="journey-meta">Tekrar denenecek: asıl yöntemde en az 10 kapanış, 3 olay kümesi ve pozitif tahmini sonuç; sonraki dönemde doğrulanmış sonuç değil. Son araştırma '+esc(clock(data.generated_at_utc))+' · Günlük tablo: son '+number(j.dayCount)+' kayıt; toplamlar '+esc(date(j.first))+' başlangıçlı ayrı sanal kasadan. Yöntem deneyleri '+esc(date(j.experimentFirst))+' tarihinden itibaren ayrı sayılır. Günlük net hareket açık işlemlerin kısmi kapanışını içerebilir; toplam sanal kasa sonucu yalnızca tamamen kapanan işlemlerdir. Tahmini ücretler dahil, fonlama ve tasfiye eksik. '+(j.dayCount<30?'30 günlük karşılaştırma için '+number(30-j.dayCount)+' kayıtlı gün daha gerekir.':'30 günlük kayıt eşiği mevcut; uzun dönem tutarlılığı ayrıca doğrulanmalıdır.')+'</p>';
   }
   function showProgress(){
+    if(!data)return;
+    $('go4-body').innerHTML=window.TuranGO4.summaryHTML(go4);
     showJourney();
     const p=learningProgressSummary(data),l=data.learning||{},c=data.contest||{},items=data.strategies||[],cash=paperEvidenceSummary(data);
     const proof=strategyEvidenceSummary(data),a=proof.attribution,e=proof.experiments;
@@ -309,7 +315,7 @@
       const experiment=e?x.experiment:null;
       const arms=experiment?Object.entries(experiment.arms||{}).map(([key,v])=>({ORIGINAL:'Asıl',INVERSE:'Ters',WAIT:'Teyit bekle',NO_TRADE:'İşlem yapma'}[key]||key)+': '+number(v.closed)+' kapalı · '+signed(v.modeled_net_usdt,' USDT')).join(' | '):'';
       const detail=experiment?'<details><summary>'+number(experiment.experiment_count)+' bu stratejiye ait kayıt · '+number(experiment.episode_count)+' coin/yön/gün kümesi</summary><p>'+esc(arms)+'</p><p>Ufuk gözlemleri: '+esc(Object.entries(experiment.horizon_counts||{}).map(([k,v])=>k+' '+number(v)).join(' · '))+'</p><p>'+esc(experiment.challenger_version)+' · '+esc(experiment.evidence_state)+' · risk engeli '+number(experiment.risk_blocked_count)+' · kaynak boşluğu '+number(experiment.source_gap_count)+' · deney tutarları ortak kasaya eklenmez. Tam net P&L bilinmiyor.</p></details>':'';
-      return '<article class="progress-card" id="strategy-'+esc(x.id)+'"><header><div><a class="strategy-id" href="#strategy-'+esc(x.id)+'">'+esc(x.id)+'</a><h3>'+esc(x.name)+'</h3></div><span class="progress-stage">'+esc(stage)+'</span></header><p>'+esc(x.family)+' · '+esc(stateLabel(x.state))+'</p><div class="progress-evidence">'+esc(evidence)+'</div><div class="progress-stats"><span>'+esc(metric)+'</span><span>'+esc(direction)+'</span><span>Gerekli kaynak: '+esc(x.required_source||'Belirtilmemiş')+'</span></div>'+detail+'<p class="progress-foot">'+esc(x.independent_profit_verified?'Bağımsız sonuç doğrulanmış.':'Bağımsız kârlılık doğrulanmadı.')+'</p></article>';
+      return '<article class="progress-card" id="strategy-'+esc(x.id)+'"><header><div><a class="strategy-id" href="#strategy-'+esc(x.id)+'">'+esc(x.id)+'</a><h3>'+esc(x.name)+'</h3></div><span class="progress-stage">'+esc(stage)+'</span></header><p>'+esc(x.family)+' · '+esc(stateLabel(x.state))+'</p><div class="progress-evidence">'+esc(evidence)+'</div><div class="progress-stats"><span>'+esc(metric)+'</span><span>'+esc(direction)+'</span><span>Gerekli kaynak: '+esc(x.required_source||'Belirtilmemiş')+'</span></div>'+detail+window.TuranGO4.strategyHTML(go4,x)+'<p class="progress-foot">'+esc(x.independent_profit_verified?'Bağımsız sonuç doğrulanmış.':'Bağımsız kârlılık doğrulanmadı.')+'</p></article>';
     }).join(''):'<div class="empty">Bu aşama veya aramayla eşleşen strateji yok.</div>';
   }
   function researchComparison(report,version){
@@ -348,7 +354,7 @@
     if(!data)return;
     const timestamp=Date.parse(data.generated_at_utc||'');
     const age=(Date.now()-timestamp)/60000;
-    status(!Number.isFinite(age)?'fail':age>25?'stale':'ok',!Number.isFinite(age)?'Veri zamanı eksik':age>25?'Gecikmiş araştırma · '+ago(data.generated_at_utc):'Doğrulanmış rapor · '+ago(data.generated_at_utc));
+    status(!go4?.fresh.fresh?'stale':!Number.isFinite(age)?'fail':age>25?'stale':'ok',!Number.isFinite(age)?'Veri zamanı eksik':!go4?.fresh.fresh?'Arşiv / gecikmiş kaynak · '+ago(data.generated_at_utc):age>25?'Gecikmiş araştırma · '+ago(data.generated_at_utc):'Doğrulanmış rapor · '+ago(data.generated_at_utc));
     showAutonomy();showCommand();showArena();showCases();showLearning();showProgress();showResearchResults();showSources();
   }
   let busy=false;
@@ -356,7 +362,7 @@
     if(busy)return;busy=true;
     $('refresh').disabled=true;status('','Kaynak kontrol ediliyor');
     try{data=await download();render();}
-    catch(e){data=null;health=null;journeySources=null;status('fail',e.message||'Kaynak okunamadı');['autonomy-panel','research-results','journey-panel','kpis','learn-kpis','learning-progress-kpis','learning-progress-summary','learning-progress-next','learning-progress-strategies','strategies','live-events','sources'].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty">Veri doğrulanamadı. Daha sonra yeniden deneyin; eski rapor canlı gibi gösterilmez.</div>';});}
+    catch(e){data=null;health=null;journeySources=null;go4=null;status('fail',e.message||'Kaynak okunamadı');['go4-body','autonomy-panel','research-results','journey-panel','kpis','learn-kpis','learning-progress-kpis','learning-progress-summary','learning-progress-next','learning-progress-strategies','strategies','live-events','sources'].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty">Veri doğrulanamadı. Daha sonra yeniden deneyin; eski rapor canlı gibi gösterilmez.</div>';});}
     finally{busy=false;$('refresh').disabled=false;}
   }
   $('refresh').addEventListener('click',refresh);
