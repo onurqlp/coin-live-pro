@@ -10668,6 +10668,143 @@
       "real_order": false,
       "simulated_fill": false,
       "note": "Historical token name overlap only, not recurring pattern proof or actionable signal."
+    },
+    {
+      "observed_at_utc": "2026-12-13T02:58:21Z",
+      "scan_id": "1e52de68f9c961524a1b9d37",
+      "market_asof_utc": "2026-12-13T02:55:13.559000+00:00",
+      "market_age_minutes": 3.1,
+      "market_state": "FRESH_RESEARCH",
+      "fresh_early_candidate_count": 22,
+      "historical_symbol_matches": [
+        {
+          "symbol": "SOLUSDT",
+          "base": "SOL",
+          "research_tier": "KIVILCIM",
+          "side_observed": "LONG",
+          "source_closed_1h_at_utc": "2026-12-13T01:00:00+00:00",
+          "source_closed_4h_at_utc": "2026-12-12T20:00:00+00:00",
+          "observed_at_utc": "2026-12-13T02:54:35+00:00",
+          "historical_event_prediction": false,
+          "trade_ready": false
+        },
+        {
+          "symbol": "SOLUSDT",
+          "base": "SOL",
+          "research_tier": "ISIK_GUCLENIYOR",
+          "side_observed": "SHORT",
+          "source_closed_1h_at_utc": "2026-12-13T01:00:00+00:00",
+          "source_closed_4h_at_utc": "2026-12-12T20:00:00+00:00",
+          "observed_at_utc": "2026-12-13T02:54:35+00:00",
+          "historical_event_prediction": false,
+          "trade_ready": false
+        },
+        {
+          "symbol": "SUIUSDT",
+          "base": "SUI",
+          "research_tier": "ISIK_GUCLENIYOR",
+          "side_observed": "SHORT",
+          "source_closed_1h_at_utc": "2026-12-13T01:00:00+00:00",
+          "source_closed_4h_at_utc": "2026-12-12T20:00:00+00:00",
+          "observed_at_utc": "2026-12-13T02:54:35+00:00",
+          "historical_event_prediction": false,
+          "trade_ready": false
+        },
+        {
+          "symbol": "ZECUSDT",
+          "base": "ZEC",
+          "research_tier": "KIVILCIM",
+          "side_observed": "LONG",
+          "source_closed_1h_at_utc": "2026-12-13T01:00:00+00:00",
+          "source_closed_4h_at_utc": "2026-12-12T20:00:00+00:00",
+          "observed_at_utc": "2026-12-13T02:54:35+00:00",
+          "historical_event_prediction": false,
+          "trade_ready": false
+        },
+        {
+          "symbol": "ZECUSDT",
+          "base": "ZEC",
+          "research_tier": "ISIK_GUCLENIYOR",
+          "side_observed": "SHORT",
+          "source_closed_1h_at_utc": "2026-12-13T01:00:00+00:00",
+          "source_closed_4h_at_utc": "2026-12-12T20:00:00+00:00",
+          "observed_at_utc": "2026-12-13T02:54:35+00:00",
+          "historical_event_prediction": false,
+          "trade_ready": false
+        },
+        {
+          "symbol": "HYPEUSDT",
+          "base": "HYPE",
+          "research_tier": "ISIK_GUCLENIYOR",
+          "side_observed": "SHORT",
+          "source_closed_1h_at_utc": "2026-12-13T01:00:00+00:00",
+          "source_closed_4h_at_utc": "2026-12-12T20:00:00+00:00",
+          "observed_at_utc": "2026-12-13T02:54:35+00:00",
+          "historical_event_prediction": false,
+          "trade_ready": false
+        }
+      ],
+      "module_context": {
+        "state": "OBSERVATION_CONTEXT_ONLY",
+        "asof_utc": "2026-12-13T01:34:53Z",
+        "modules": [
+          {
+            "id": "A1",
+            "state": "BLOCKED_SOURCE",
+            "data_scope": "NOT_CONNECTED",
+            "observations": 0,
+            "signal": false,
+            "executable": false
+          },
+          {
+            "id": "A2",
+            "state": "BLOCKED_SOURCE",
+            "data_scope": "NOT_CONNECTED",
+            "observations": 0,
+            "signal": false,
+            "executable": false
+          },
+          {
+            "id": "A3",
+            "state": "BLOCKED_SOURCE",
+            "data_scope": "NOT_CONNECTED",
+            "observations": 0,
+            "signal": false,
+            "executable": false
+          },
+          {
+            "id": "B1",
+            "state": "BLOCKED_SOURCE",
+            "data_scope": "NOT_CONNECTED",
+            "observations": 0,
+            "signal": false,
+            "executable": false
+          },
+          {
+            "id": "B2",
+            "state": "BLOCKED_SOURCE",
+            "data_scope": "NOT_CONNECTED",
+            "observations": 0,
+            "signal": false,
+            "executable": false
+          },
+          {
+            "id": "T0",
+            "state": "BLOCKED_SOURCE",
+            "data_scope": "NOT_CONNECTED",
+            "observations": 0,
+            "signal": false,
+            "executable": false
+          }
+        ]
+      },
+      "atlas_source_sha256": "c5538743a2550bede523fa5ffd04aed833eff45865b55fa7947e46870d77d821",
+      "ohlcv_backtest": false,
+      "predictions_verified": false,
+      "futures_tradability_verified": false,
+      "real_order": false,
+      "simulated_fill": false,
+      "note": "Historical token name overlap only, not recurring pattern proof or actionable signal."
     }
   ]
 }
