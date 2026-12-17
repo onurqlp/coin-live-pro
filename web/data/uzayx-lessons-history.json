@@ -9958,6 +9958,176 @@
         }
       ],
       "not_a_win_probability": true
+    },
+    {
+      "day_utc": "2026-12-17",
+      "recorded_at_utc": "2026-12-17T07:46:36.859669+00:00",
+      "source_scan_id": "4c33f6d58396c0982dd8b3c2",
+      "source_timestamp_utc": "2026-12-17T07:35:25.299000+00:00",
+      "source_provider": "OKX",
+      "paper_live_orders": false,
+      "sample_independence_verified": false,
+      "inverse_replay_verified": false,
+      "old_policy_modified": false,
+      "cohort_statistics": {
+        "TÜMÜ": {
+          "closed": 1596,
+          "positive": 578,
+          "negative": 1018,
+          "positive_share_observed": 0.362155,
+          "mean_net_per_closed_ticket_usdt": -0.90948,
+          "net_usdt": -1451.52959,
+          "independent_observations": false
+        },
+        "GELDI_OTOMATIK_GIRIS": {
+          "closed": 1456,
+          "positive": 540,
+          "negative": 916,
+          "positive_share_observed": 0.370879,
+          "mean_net_per_closed_ticket_usdt": -0.84151,
+          "net_usdt": -1225.23938,
+          "independent_observations": false
+        },
+        "LONG": {
+          "closed": 285,
+          "positive": 102,
+          "negative": 183,
+          "positive_share_observed": 0.357895,
+          "mean_net_per_closed_ticket_usdt": -1.60808,
+          "net_usdt": -458.30402,
+          "independent_observations": false
+        },
+        "SHORT": {
+          "closed": 1311,
+          "positive": 476,
+          "negative": 835,
+          "positive_share_observed": 0.363082,
+          "mean_net_per_closed_ticket_usdt": -0.75761,
+          "net_usdt": -993.22557,
+          "independent_observations": false
+        },
+        "AŞAMA_1": {
+          "closed": 53,
+          "positive": 21,
+          "negative": 32,
+          "positive_share_observed": 0.396226,
+          "mean_net_per_closed_ticket_usdt": 0.00075,
+          "net_usdt": 0.03986,
+          "independent_observations": false
+        },
+        "AŞAMA_2": {
+          "closed": 74,
+          "positive": 15,
+          "negative": 59,
+          "positive_share_observed": 0.202703,
+          "mean_net_per_closed_ticket_usdt": -2.50418,
+          "net_usdt": -185.30939,
+          "independent_observations": false
+        },
+        "AŞAMA_3": {
+          "closed": 26,
+          "positive": 4,
+          "negative": 22,
+          "positive_share_observed": 0.153846,
+          "mean_net_per_closed_ticket_usdt": -3.15544,
+          "net_usdt": -82.04137,
+          "independent_observations": false
+        },
+        "RSI_4H_50_70": {
+          "closed": 240,
+          "positive": 89,
+          "negative": 151,
+          "positive_share_observed": 0.370833,
+          "mean_net_per_closed_ticket_usdt": -1.03339,
+          "net_usdt": -248.01439,
+          "independent_observations": false
+        },
+        "RSI_4H_30_50": {
+          "closed": 1170,
+          "positive": 432,
+          "negative": 738,
+          "positive_share_observed": 0.369231,
+          "mean_net_per_closed_ticket_usdt": -0.62434,
+          "net_usdt": -730.47336,
+          "independent_observations": false
+        },
+        "BB_4H_SIKIŞMA": {
+          "closed": 518,
+          "positive": 187,
+          "negative": 331,
+          "positive_share_observed": 0.361004,
+          "mean_net_per_closed_ticket_usdt": -0.41395,
+          "net_usdt": -214.42501,
+          "independent_observations": false
+        }
+      },
+      "research_lessons": [
+        {
+          "cohort": "TÜMÜ",
+          "finding": "NEGATIVE_HISTORICAL_AVERAGE",
+          "proposal": "COMPARE_ORIGINAL_MIRROR_AND_SKIP",
+          "mirror_result": "NO_FORWARD_BAR_REPLAY",
+          "mirror_pnl_usdt": null,
+          "auto_strategy_change": false
+        },
+        {
+          "cohort": "GELDI_OTOMATIK_GIRIS",
+          "finding": "NEGATIVE_HISTORICAL_AVERAGE",
+          "proposal": "COMPARE_ORIGINAL_MIRROR_AND_SKIP",
+          "mirror_result": "NO_FORWARD_BAR_REPLAY",
+          "mirror_pnl_usdt": null,
+          "auto_strategy_change": false
+        },
+        {
+          "cohort": "LONG",
+          "finding": "NEGATIVE_HISTORICAL_AVERAGE",
+          "proposal": "COMPARE_ORIGINAL_MIRROR_AND_SKIP",
+          "mirror_result": "NO_FORWARD_BAR_REPLAY",
+          "mirror_pnl_usdt": null,
+          "auto_strategy_change": false
+        },
+        {
+          "cohort": "SHORT",
+          "finding": "NEGATIVE_HISTORICAL_AVERAGE",
+          "proposal": "COMPARE_ORIGINAL_MIRROR_AND_SKIP",
+          "mirror_result": "NO_FORWARD_BAR_REPLAY",
+          "mirror_pnl_usdt": null,
+          "auto_strategy_change": false
+        },
+        {
+          "cohort": "AŞAMA_2",
+          "finding": "NEGATIVE_HISTORICAL_AVERAGE",
+          "proposal": "COMPARE_ORIGINAL_MIRROR_AND_SKIP",
+          "mirror_result": "NO_FORWARD_BAR_REPLAY",
+          "mirror_pnl_usdt": null,
+          "auto_strategy_change": false
+        },
+        {
+          "cohort": "RSI_4H_50_70",
+          "finding": "NEGATIVE_HISTORICAL_AVERAGE",
+          "proposal": "COMPARE_ORIGINAL_MIRROR_AND_SKIP",
+          "mirror_result": "NO_FORWARD_BAR_REPLAY",
+          "mirror_pnl_usdt": null,
+          "auto_strategy_change": false
+        },
+        {
+          "cohort": "RSI_4H_30_50",
+          "finding": "NEGATIVE_HISTORICAL_AVERAGE",
+          "proposal": "COMPARE_ORIGINAL_MIRROR_AND_SKIP",
+          "mirror_result": "NO_FORWARD_BAR_REPLAY",
+          "mirror_pnl_usdt": null,
+          "auto_strategy_change": false
+        },
+        {
+          "cohort": "BB_4H_SIKIŞMA",
+          "finding": "NEGATIVE_HISTORICAL_AVERAGE",
+          "proposal": "COMPARE_ORIGINAL_MIRROR_AND_SKIP",
+          "mirror_result": "NO_FORWARD_BAR_REPLAY",
+          "mirror_pnl_usdt": null,
+          "auto_strategy_change": false
+        }
+      ],
+      "not_a_win_probability": true
     }
   ]
 }
