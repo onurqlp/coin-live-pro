@@ -12241,6 +12241,75 @@
       "real_order": false,
       "simulated_fill": false,
       "note": "Historical token name overlap only, not recurring pattern proof or actionable signal."
+    },
+    {
+      "observed_at_utc": "2026-12-18T18:58:00Z",
+      "scan_id": "7bc119944f5bf46cc18abbe2",
+      "market_asof_utc": "2026-12-18T18:45:41.526000+00:00",
+      "market_age_minutes": 12.3,
+      "market_state": "FRESH_RESEARCH",
+      "fresh_early_candidate_count": 25,
+      "historical_symbol_matches": [
+        {
+          "symbol": "ZECUSDT",
+          "base": "ZEC",
+          "research_tier": "KIVILCIM",
+          "side_observed": "LONG",
+          "source_closed_1h_at_utc": "2026-12-18T17:00:00+00:00",
+          "source_closed_4h_at_utc": "2026-12-18T12:00:00+00:00",
+          "observed_at_utc": "2026-12-18T18:44:50+00:00",
+          "historical_event_prediction": false,
+          "trade_ready": false
+        },
+        {
+          "symbol": "SOLUSDT",
+          "base": "SOL",
+          "research_tier": "KIVILCIM",
+          "side_observed": "LONG",
+          "source_closed_1h_at_utc": "2026-12-18T17:00:00+00:00",
+          "source_closed_4h_at_utc": "2026-12-18T12:00:00+00:00",
+          "observed_at_utc": "2026-12-18T18:44:50+00:00",
+          "historical_event_prediction": false,
+          "trade_ready": false
+        }
+      ],
+      "module_context": {
+        "state": "UNAVAILABLE",
+        "asof_utc": null,
+        "modules": [
+          {
+            "id": "A1",
+            "state": "UNAVAILABLE"
+          },
+          {
+            "id": "A2",
+            "state": "UNAVAILABLE"
+          },
+          {
+            "id": "A3",
+            "state": "UNAVAILABLE"
+          },
+          {
+            "id": "B1",
+            "state": "UNAVAILABLE"
+          },
+          {
+            "id": "B2",
+            "state": "UNAVAILABLE"
+          },
+          {
+            "id": "T0",
+            "state": "UNAVAILABLE"
+          }
+        ]
+      },
+      "atlas_source_sha256": "c5538743a2550bede523fa5ffd04aed833eff45865b55fa7947e46870d77d821",
+      "ohlcv_backtest": false,
+      "predictions_verified": false,
+      "futures_tradability_verified": false,
+      "real_order": false,
+      "simulated_fill": false,
+      "note": "Historical token name overlap only, not recurring pattern proof or actionable signal."
     }
   ]
 }
